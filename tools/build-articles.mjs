@@ -99,7 +99,7 @@ const page = (meta, content) => `<!doctype html>
       <div class="nav__item"><a class="nav__link" href="../index.html#writing" aria-current="page">Writing</a></div>
       <div class="nav__item"><a class="nav__link" href="../index.html#about">About</a></div>
     </nav>
-    <div class="nav__actions"><a class="btn btn--primary" href="mailto:hello@manishpandey.example?subject=Call%20request">Book a call</a></div>
+    <div class="nav__actions"><a class="btn btn--primary" href="mailto:manishpandey0000012@gmail.com?subject=Call%20request">Book a call</a></div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </div>
 </header>
@@ -115,7 +115,7 @@ ${content}
     </div>
     <div class="post__end">
       <a class="link" href="../index.html#writing">Read the other notes</a>
-      <a class="btn btn--primary" href="mailto:hello@manishpandey.example?subject=Call%20request">Book a call</a>
+      <a class="btn btn--primary" href="mailto:manishpandey0000012@gmail.com?subject=Call%20request">Book a call</a>
     </div>
   </div></article>
 </main>

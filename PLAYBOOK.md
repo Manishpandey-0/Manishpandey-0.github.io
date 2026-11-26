@@ -6,7 +6,7 @@ Everything for the site, the writing and getting paid work, in one place.
 
 ## 1. Before you put the site live (15 minutes)
 
-1. **Set your real contact address.** Every "Book a call" button points at `hello@manishpandey.example` (a stand-in).
+1. **Set your real contact address.** Every "Book a call" button opens an email to your Gmail.
    Find and replace that text in `index.html` and `tools/build-articles.mjs` with your real email, then run
    `node tools/build-articles.mjs`.
    Better: make a free booking link on **Cal.com** or **Calendly** (30-minute "Intro call") and use that URL instead of `mailto:`.
