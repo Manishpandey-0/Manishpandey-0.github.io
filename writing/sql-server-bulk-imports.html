@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSV into SQL Server, 60% faster: Manish Pandey</title>
+<meta name="description" content="SqlBulkCopy into a staging table, then one MERGE.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CSV into SQL Server, 60% faster">
+<meta property="og:description" content="SqlBulkCopy into a staging table, then one MERGE.">
+<meta property="og:image" content="../share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f1f10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/system.css">
+<link rel="stylesheet" href="../assets/motion/motion.css">
+<style>
+:root {
+  --p-bg: #0f1f10; --p-surface: #162a17; --p-ink: #ffffff; --p-muted: #9aa39a;
+  --p-accent: #c6f19d; --p-accent-ink: #0f1f10; --p-action: #c6f19d; --p-action-ink: #0f1f10;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0f1f10; --p-inv-muted: #606c60;
+  --p-inv-accent: #0f1f10; --p-inv-accent-ink: #ffffff; --p-inv-action: #0f1f10; --p-inv-action-ink: #ffffff;
+  --font-display: "Instrument Sans", system-ui, sans-serif;
+  --font-text: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, Consolas, monospace;
+  --display-weight: 500; --display-tracking: -0.028em; --display-tracking-xl: -0.036em; --display-stretch: 96%;
+}
+.post { padding: calc(var(--nav) + var(--s-9)) 0 var(--s-9); }
+.post__head { max-width: 760px; }
+.post__head h1 { font-size: clamp(38px, 3vw + 20px, 60px); line-height: 1.05; }
+.post__head .t-lead { margin-top: var(--s-5); color: var(--muted); }
+.post__meta { margin-top: var(--s-5); font-size: 14px; color: var(--muted); }
+.post__body { max-width: 720px; margin-top: var(--s-8); }
+.post__body > * + * { margin-top: var(--s-5); }
+.post__body h2 { font-size: clamp(26px, 1vw + 20px, 34px); margin-top: var(--s-8); }
+.post__body h3 { font-size: 22px; margin-top: var(--s-7); }
+.post__body p, .post__body li { font-size: 18px; line-height: 1.7; }
+.post__body ul, .post__body ol { padding-left: 1.2em; list-style: disc; display: grid; gap: var(--s-2); }
+.post__body :not(pre) > code { font: 0.9em var(--font-mono); padding: 0.1em 0.35em; border-radius: 4px; background: var(--p-surface); }
+.post__body pre.code { overflow-x: auto; padding: var(--s-5); background: var(--p-surface); border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); border-radius: var(--r-md); font: 14px/1.65 var(--font-mono); }
+.post__end { max-width: 720px; margin-top: var(--s-9); padding-top: var(--s-6); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: center; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="../index.html">Manish Pandey</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="../index.html#work">Work</a></div>
+      <div class="nav__item"><a class="nav__link" href="../index.html#services">Services</a></div>
+      <div class="nav__item"><a class="nav__link" href="../index.html#writing" aria-current="page">Writing</a></div>
+      <div class="nav__item"><a class="nav__link" href="../index.html#about">About</a></div>
+    </nav>
+    <div class="nav__actions"><a class="btn btn--primary" href="mailto:hello@manishpandey.example?subject=Call%20request">Book a call</a></div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<main id="top">
+  <article class="post"><div class="wrap">
+    <div class="post__head">
+      <h1>CSV into SQL Server, 60% faster</h1>
+      <p class="t-lead">SqlBulkCopy into a staging table, then one MERGE.</p>
+      <p class="post__meta">Manish Pandey, backend engineer</p>
+    </div>
+    <div class="post__body">
+<p>Customers of a logistics platform send their data as CSV files: drivers, carriers, loads. Our first importer read each line, mapped it to an entity, checked whether it already existed, and saved it through EF Core. It worked, and it got slower with every customer who sent a bigger file.</p>
+<p>The rewrite made CSV ingestion about 60% faster. The idea is to stop treating an import as thousands of small saves and treat it as one set-based operation.</p>
+<h2>The shape of the new import</h2>
+<ol><li>Stream the file and validate each row in C#.</li><li>Bulk copy the valid rows into a staging table.</li><li>Run one <code>MERGE</code> from staging into the real table.</li><li>Return the row-level errors to the user.</li></ol>
+<h2>1. Stream and validate</h2>
+<p>Read the file as a stream so a large upload does not sit in memory, and collect errors with their line numbers instead of failing on the first one:</p>
+<pre class="code" data-lang="csharp"><code>var errors = new List&lt;ImportError&gt;();
+var table = CreateStagingDataTable();
+
+await foreach (var (line, record) in csv.ReadAsync&lt;DriverCsv&gt;(stream, ct))
+{
+    if (!Validate(record, out var reason))
+    {
+        errors.Add(new ImportError(line, reason));
+        continue;
+    }
+    table.Rows.Add(batchId, record.ExternalId, record.Name, record.Phone, record.CarrierCode);
+}</code></pre>
+<h2>2. SqlBulkCopy into staging</h2>
+<p><code>SqlBulkCopy</code> streams rows into SQL Server using the same path as <code>BULK INSERT</code>. It is far faster than any number of <code>INSERT</code> statements:</p>
+<pre class="code" data-lang="csharp"><code>await using var conn = new SqlConnection(connectionString);
+await conn.OpenAsync(ct);
+
+using var bulk = new SqlBulkCopy(conn)
+{
+    DestinationTableName = "staging.Drivers",
+    BatchSize = 5000,
+    BulkCopyTimeout = 0
+};
+bulk.ColumnMappings.Add("BatchId", "BatchId");
+bulk.ColumnMappings.Add("ExternalId", "ExternalId");
+// ... the other columns
+
+await bulk.WriteToServerAsync(table, ct);</code></pre>
+<p>The staging table has no foreign keys and no triggers, only the columns from the file plus a <code>BatchId</code>, so the copy is not slowed by checks you will do in step 3 anyway.</p>
+<h2>3. One MERGE into the real table</h2>
+<p>Now SQL Server does the matching in one set-based statement:</p>
+<pre class="code" data-lang="sql"><code>MERGE dbo.Drivers AS target
+USING (
+    SELECT s.ExternalId, s.Name, s.Phone, c.Id AS CarrierId
+    FROM staging.Drivers s
+    JOIN dbo.Carriers c ON c.Code = s.CarrierCode
+    WHERE s.BatchId = @BatchId
+) AS src
+ON target.ExternalId = src.ExternalId
+WHEN MATCHED THEN
+    UPDATE SET Name = src.Name, Phone = src.Phone, CarrierId = src.CarrierId
+WHEN NOT MATCHED THEN
+    INSERT (ExternalId, Name, Phone, CarrierId)
+    VALUES (src.ExternalId, src.Name, src.Phone, src.CarrierId);
+
+DELETE FROM staging.Drivers WHERE BatchId = @BatchId;</code></pre>
+<p>An index on <code>dbo.Drivers(ExternalId)</code> keeps the match fast. Rows whose carrier code does not exist are left out by the join; a second query on staging can list them as errors before the delete.</p>
+<p>Run the <code>MERGE</code> and the cleanup in one transaction, from a stored procedure or with <code>ExecuteSqlInterpolatedAsync</code> in EF Core.</p>
+<h2>Where EF Core still fits</h2>
+<p>EF Core stays in charge of everything else: the import job's status, the error report, the API that starts the import. It just does not move the rows one by one. If you want to stay inside EF, libraries such as EFCore.BulkExtensions wrap the same <code>SqlBulkCopy</code> path.</p>
+<h2>How we knew it was faster</h2>
+<p>Before changing anything we timed the import end to end on the same files, then wrote a k6 script against the import endpoint so we could repeat the test after each change. Measure first, change one thing, measure again.</p>
+    </div>
+    <div class="post__end">
+      <a class="link" href="../index.html#writing">Read the other notes</a>
+      <a class="btn btn--primary" href="mailto:hello@manishpandey.example?subject=Call%20request">Book a call</a>
+    </div>
+  </div></article>
+</main>
+<script type="module" src="../assets/system.js"></script>
+<script type="module" src="../assets/motion/motion.js"></script>
+</body>
+</html>
