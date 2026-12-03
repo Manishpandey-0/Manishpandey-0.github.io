@@ -6,9 +6,11 @@ summary: Projection, no tracking, split queries and paging by key.
 
 # Fast bulk reads in EF Core
 
-Most slow EF Core reads I have fixed were not slow because of SQL Server. They were slow because the query asked for far more than the screen needed: every column, every child collection, tracked by a `DbContext` that would never save anything.
+Many slow EF Core reads are not slow because of SQL Server. They are slow because the query asks for far more than the screen needs: every column, every child collection, tracked by a `DbContext` that will never save anything.
 
-These are the changes that made the biggest difference on load lists, driver lists and export endpoints in a logistics platform.
+These are the changes I reach for first on list screens and export endpoints, in the order I try them.
+
+> The code here is written for this note, with made-up table names. It is not my employer's code.
 
 ## 1. Project to what the caller needs
 

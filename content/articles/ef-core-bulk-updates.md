@@ -6,11 +6,13 @@ summary: ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.
 
 # Bulk updates in EF Core without loading entities
 
-On a logistics platform, some of our slowest endpoints were not doing anything clever. They moved loads from one driver to another, archived old records, or deleted rows that had expired. Each one followed the same pattern: load the rows, change them in a loop, call `SaveChanges`.
+Many slow endpoints are not doing anything clever. They move records from one owner to another, archive old rows, or delete rows that have expired, and they all follow the same pattern: load the rows, change them in a loop, call `SaveChanges`.
 
-That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one `UPDATE` per row back to SQL Server. After we reworked the retrieval and deletion paths, those workflows ran 60 to 70% faster.
+That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one `UPDATE` per row back to SQL Server. On a logistics platform at work, reworking data retrieval and deletion workflows along these lines made them 60 to 70% faster.
 
-This note shows the pattern we moved to, and the cases where the old one is still right.
+This note shows the pattern, and the cases where the old one is still right.
+
+> The code here is written for this note, with made-up table names. It is not my employer's code.
 
 ## The slow version
 
@@ -54,7 +56,7 @@ SQL Server receives one statement. No rows travel to the app, nothing is tracked
 
 ## ExecuteDelete for purges
 
-The same idea works for deletes. Our archive job used to load loads with their stops, call `RemoveRange` and save. Now it is two statements, children first:
+The same idea works for deletes. An archive job that loads parents with their children, calls `RemoveRange` and saves can become two statements, children first:
 
 ```csharp
 var cutoff = DateTime.UtcNow.AddDays(-keepDays);

@@ -1,77 +1,53 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp" data-buttons="pill" data-motion>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bulk updates in EF Core without loading entities: Manish Pandey</title>
+<title>Bulk updates in EF Core without loading entities, Manish Pandey</title>
 <meta name="description" content="ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.">
+<link rel="canonical" href="https://manishpandey-0.github.io/writing/ef-core-bulk-updates.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Bulk updates in EF Core without loading entities">
+<meta property="og:url" content="https://manishpandey-0.github.io/writing/ef-core-bulk-updates.html">
+<meta property="og:title" content="Bulk updates in EF Core without loading entities, Manish Pandey">
 <meta property="og:description" content="ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.">
-<meta property="og:image" content="../share.jpg">
+<meta property="og:image" content="https://manishpandey-0.github.io/share.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f1e7">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0f1f10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/system.css">
-<link rel="stylesheet" href="../assets/motion/motion.css">
-<style>
-:root {
-  --p-bg: #0f1f10; --p-surface: #162a17; --p-ink: #ffffff; --p-muted: #9aa39a;
-  --p-accent: #c6f19d; --p-accent-ink: #0f1f10; --p-action: #c6f19d; --p-action-ink: #0f1f10;
-  --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0f1f10; --p-inv-muted: #606c60;
-  --p-inv-accent: #0f1f10; --p-inv-accent-ink: #ffffff; --p-inv-action: #0f1f10; --p-inv-action-ink: #ffffff;
-  --font-display: "Instrument Sans", system-ui, sans-serif;
-  --font-text: "Instrument Sans", system-ui, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, Consolas, monospace;
-  --display-weight: 500; --display-tracking: -0.028em; --display-tracking-xl: -0.036em; --display-stretch: 96%;
-}
-.post { padding: calc(var(--nav) + var(--s-9)) 0 var(--s-9); }
-.post__head { max-width: 760px; }
-.post__head h1 { font-size: clamp(38px, 3vw + 20px, 60px); line-height: 1.05; }
-.post__head .t-lead { margin-top: var(--s-5); color: var(--muted); }
-.post__meta { margin-top: var(--s-5); font-size: 14px; color: var(--muted); }
-.post__body { max-width: 720px; margin-top: var(--s-8); }
-.post__body > * + * { margin-top: var(--s-5); }
-.post__body h2 { font-size: clamp(26px, 1vw + 20px, 34px); margin-top: var(--s-8); }
-.post__body h3 { font-size: 22px; margin-top: var(--s-7); }
-.post__body p, .post__body li { font-size: 18px; line-height: 1.7; }
-.post__body ul, .post__body ol { padding-left: 1.2em; list-style: disc; display: grid; gap: var(--s-2); }
-.post__body :not(pre) > code { font: 0.9em var(--font-mono); padding: 0.1em 0.35em; border-radius: 4px; background: var(--p-surface); }
-.post__body pre.code { overflow-x: auto; padding: var(--s-5); background: var(--p-surface); border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); border-radius: var(--r-md); font: 14px/1.65 var(--font-mono); }
-.post__end { max-width: 720px; margin-top: var(--s-9); padding-top: var(--s-6); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s-5); align-items: center; justify-content: space-between; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
 </head>
 <body>
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="../index.html">Manish Pandey</a>
-    <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="../index.html#work">Work</a></div>
-      <div class="nav__item"><a class="nav__link" href="../index.html#services">Services</a></div>
-      <div class="nav__item"><a class="nav__link" href="../index.html#writing" aria-current="page">Writing</a></div>
-      <div class="nav__item"><a class="nav__link" href="../index.html#about">About</a></div>
-    </nav>
-    <div class="nav__actions"><a class="btn btn--primary" href="mailto:manishpandey0000012@gmail.com?subject=Call%20request">Book a call</a></div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="container mast__bar">
+    <ul class="mast__links" aria-label="Sections">
+      <li><a href="../index.html#work">Work</a></li>
+      <li><a href="../index.html#writing" aria-current="page">Writing</a></li>
+      <li><a href="../index.html#about">About</a></li>
+    </ul>
+    <a class="mast__mark" href="../index.html" aria-label="Manish Pandey, home">Manish Pandey</a>
+    <a class="mast__mail" href="../index.html#contact">Get in touch</a>
   </div>
 </header>
-<main id="top">
-  <article class="post"><div class="wrap">
-    <div class="post__head">
+<main id="main">
+  <article>
+    <header class="page-head"><div class="container">
+      <a class="crumb link" href="../index.html#writing">Notes from the database</a>
       <h1>Bulk updates in EF Core without loading entities</h1>
-      <p class="t-lead">ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.</p>
-      <p class="post__meta">Manish Pandey, backend engineer</p>
-    </div>
-    <div class="post__body">
-<p>On a logistics platform, some of our slowest endpoints were not doing anything clever. They moved loads from one driver to another, archived old records, or deleted rows that had expired. Each one followed the same pattern: load the rows, change them in a loop, call <code>SaveChanges</code>.</p>
-<p>That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one <code>UPDATE</code> per row back to SQL Server. After we reworked the retrieval and deletion paths, those workflows ran 60 to 70% faster.</p>
-<p>This note shows the pattern we moved to, and the cases where the old one is still right.</p>
+      <p class="lead">ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.</p>
+      <p class="meta">Manish Pandey, 3 min read</p>
+    </div></header>
+    <div class="container prose">
+      <div class="prose__body">
+<p>Many slow endpoints are not doing anything clever. They move records from one owner to another, archive old rows, or delete rows that have expired, and they all follow the same pattern: load the rows, change them in a loop, call <code>SaveChanges</code>.</p>
+<p>That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one <code>UPDATE</code> per row back to SQL Server. On a logistics platform at work, reworking data retrieval and deletion workflows along these lines made them 60 to 70% faster.</p>
+<p>This note shows the pattern, and the cases where the old one is still right.</p>
+<aside class="note"><p>The code here is written for this note, with made-up table names. It is not my employer’s code.</p></aside>
 <h2>The slow version</h2>
-<pre class="code" data-lang="csharp"><code>var loads = await db.Loads
+<pre class="code" tabindex="0"><code>var loads = await db.Loads
     .Where(l =&gt; l.DriverId == fromDriverId &amp;&amp; l.Status == LoadStatus.Planned)
     .ToListAsync(ct);
 
@@ -86,16 +62,16 @@ await db.SaveChangesAsync(ct);</code></pre>
 <ul><li><strong>Materialisation.</strong> Every column of every matching row is read and turned into an object.</li><li><strong>Change tracking.</strong> The <code>DbContext</code> keeps a snapshot of each entity to work out what changed.</li><li><strong>Round trips.</strong> <code>SaveChanges</code> batches statements, but it still sends one <code>UPDATE</code> per row.</li></ul>
 <h2>ExecuteUpdate: one statement, nothing loaded</h2>
 <p>Since EF Core 7, <code>ExecuteUpdateAsync</code> turns a LINQ query straight into a single <code>UPDATE ... WHERE</code>:</p>
-<pre class="code" data-lang="csharp"><code>var moved = await db.Loads
+<pre class="code" tabindex="0"><code>var moved = await db.Loads
     .Where(l =&gt; l.DriverId == fromDriverId &amp;&amp; l.Status == LoadStatus.Planned)
     .ExecuteUpdateAsync(s =&gt; s
         .SetProperty(l =&gt; l.DriverId, toDriverId)
         .SetProperty(l =&gt; l.UpdatedAt, DateTime.UtcNow), ct);</code></pre>
 <p>SQL Server receives one statement. No rows travel to the app, nothing is tracked, and <code>moved</code> holds the number of rows changed. You can also compute the new value from the old one:</p>
-<pre class="code" data-lang="csharp"><code>.SetProperty(l =&gt; l.RetryCount, l =&gt; l.RetryCount + 1)</code></pre>
+<pre class="code" tabindex="0"><code>.SetProperty(l =&gt; l.RetryCount, l =&gt; l.RetryCount + 1)</code></pre>
 <h2>ExecuteDelete for purges</h2>
-<p>The same idea works for deletes. Our archive job used to load loads with their stops, call <code>RemoveRange</code> and save. Now it is two statements, children first:</p>
-<pre class="code" data-lang="csharp"><code>var cutoff = DateTime.UtcNow.AddDays(-keepDays);
+<p>The same idea works for deletes. An archive job that loads parents with their children, calls <code>RemoveRange</code> and saves can become two statements, children first:</p>
+<pre class="code" tabindex="0"><code>var cutoff = DateTime.UtcNow.AddDays(-keepDays);
 
 await db.Stops
     .Where(s =&gt; s.Load.IsArchived &amp;&amp; s.Load.CreatedAt &lt; cutoff)
@@ -105,9 +81,9 @@ await db.Loads
     .Where(l =&gt; l.IsArchived &amp;&amp; l.CreatedAt &lt; cutoff)
     .ExecuteDeleteAsync(ct);</code></pre>
 <p>Add an index that matches the filter, or SQL Server will scan the table to find the rows:</p>
-<pre class="code" data-lang="csharp"><code>b.HasIndex(l =&gt; new { l.IsArchived, l.CreatedAt });</code></pre>
+<pre class="code" tabindex="0"><code>b.HasIndex(l =&gt; new { l.IsArchived, l.CreatedAt });</code></pre>
 <p>For very large purges, delete in batches so you do not hold long locks or grow the log in one go:</p>
-<pre class="code" data-lang="csharp"><code>int deleted;
+<pre class="code" tabindex="0"><code>int deleted;
 do
 {
     deleted = await db.Loads
@@ -120,21 +96,25 @@ do
 <p><code>ExecuteUpdate</code> and <code>ExecuteDelete</code> skip the change tracker, so:</p>
 <ul><li><strong>Entities already loaded in the same <code>DbContext</code> go stale.</strong> Reload them or use a fresh context.</li><li><strong><code>SaveChanges</code> interceptors and overrides do not run.</strong> If you stamp <code>UpdatedAt</code> or write audit rows there, set those columns yourself in the statement.</li><li><strong>Cascades configured only in EF are not applied.</strong> Delete children first, or rely on cascade rules in the database.</li><li><strong>Concurrency tokens are not checked</strong> unless you put them in the <code>Where</code>.</li></ul>
 <p>Wrap related statements in a transaction when they must succeed together:</p>
-<pre class="code" data-lang="csharp"><code>await using var tx = await db.Database.BeginTransactionAsync(ct);
+<pre class="code" tabindex="0"><code>await using var tx = await db.Database.BeginTransactionAsync(ct);
 // ExecuteDeleteAsync on children, then parents
 await tx.CommitAsync(ct);</code></pre>
 <h2>When SaveChanges still wins</h2>
 <p>Keep the load-change-save pattern when:</p>
 <ul><li>each row needs different values worked out in C#;</li><li>domain rules on the entity must run (a method that validates a state change);</li><li>the batch is small and the code is clearer as plain object updates.</li></ul>
 <p>For everything else, the question I ask now is simple: does the app need to see these rows? If not, let SQL Server do the work in one statement.</p>
+      </div>
+      <div class="prose__end">
+      <a class="link" href="../index.html#writing">More notes</a>
+      <a class="btn" href="mailto:manishpandey0000012@gmail.com?subject=A%20slow%20query">Send me your slow query</a>
     </div>
-    <div class="post__end">
-      <a class="link" href="../index.html#writing">Read the other notes</a>
-      <a class="btn btn--primary" href="mailto:manishpandey0000012@gmail.com?subject=Call%20request">Book a call</a>
     </div>
-  </div></article>
+  </article>
 </main>
-<script type="module" src="../assets/system.js"></script>
-<script type="module" src="../assets/motion/motion.js"></script>
+<footer class="colophon">
+  <div class="container">
+    <p>© 2026 Manish Pandey. Set in Bodoni Moda and Geist, built by hand as static pages, with no cookies or analytics. <a href="../privacy.html">Privacy</a>.</p>
+  </div>
+</footer>
 </body>
 </html>

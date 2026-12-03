@@ -1,16 +1,18 @@
 ---
-title: CSV into SQL Server, 60% faster
+title: Fast CSV imports into SQL Server
 slug: sql-server-bulk-imports
-summary: SqlBulkCopy into a staging table, then one MERGE.
+summary: Stream and validate in C#, SqlBulkCopy into staging, then one set-based MERGE.
 ---
 
-# CSV into SQL Server, 60% faster
+# Fast CSV imports into SQL Server
 
-Customers of a logistics platform send their data as CSV files: drivers, carriers, loads. Our first importer read each line, mapped it to an entity, checked whether it already existed, and saved it through EF Core. It worked, and it got slower with every customer who sent a bigger file.
+A CSV importer usually starts life as a loop: read a line, map it to an entity, check whether it already exists, save it through EF Core. It works, and it gets slower with every customer who sends a bigger file.
 
-The rewrite made CSV ingestion about 60% faster. The idea is to stop treating an import as thousands of small saves and treat it as one set-based operation.
+At work I led an optimisation of CSV ingestion on a logistics platform that made it about 60% faster. The details of that system stay with my employer. This note is the set-based pattern I reach for on imports like it: stop treating an import as thousands of small saves and treat it as one operation.
 
-## The shape of the new import
+> The code here is written for this note, with made-up table names. It is a general pattern, not a description of my employer's importer.
+
+## The shape of a set-based import
 
 1. Stream the file and validate each row in C#.
 2. Bulk copy the valid rows into a staging table.
@@ -38,7 +40,7 @@ await foreach (var (line, record) in csv.ReadAsync<DriverCsv>(stream, ct))
 
 ## 2. SqlBulkCopy into staging
 
-`SqlBulkCopy` streams rows into SQL Server using the same path as `BULK INSERT`. It is far faster than any number of `INSERT` statements:
+`SqlBulkCopy` streams rows into SQL Server using the same path as `BULK INSERT`, which is far faster than any number of `INSERT` statements:
 
 ```csharp
 await using var conn = new SqlConnection(connectionString);
@@ -89,6 +91,6 @@ Run the `MERGE` and the cleanup in one transaction, from a stored procedure or w
 
 EF Core stays in charge of everything else: the import job's status, the error report, the API that starts the import. It just does not move the rows one by one. If you want to stay inside EF, libraries such as EFCore.BulkExtensions wrap the same `SqlBulkCopy` path.
 
-## How we knew it was faster
+## Measure before and after
 
-Before changing anything we timed the import end to end on the same files, then wrote a k6 script against the import endpoint so we could repeat the test after each change. Measure first, change one thing, measure again.
+Time the import end to end on the same files before changing anything, then keep a k6 script against the import endpoint so the test is repeatable after each change. Measure first, change one thing, measure again.

@@ -6,15 +6,14 @@ Everything for the site, the writing and getting paid work, in one place.
 
 ## 1. Before you put the site live (15 minutes)
 
-1. **Set your real contact address.** Every "Book a call" button opens an email to your Gmail.
-   Find and replace that text in `index.html` and `tools/build-articles.mjs` with your real email, then run
-   `node tools/build-articles.mjs`.
-   Better: make a free booking link on **Cal.com** or **Calendly** (30-minute "Intro call") and use that URL instead of `mailto:`.
+1. **Contact address.** Every contact link opens an email to your Gmail. To change it, replace the address in `index.html` and the `EMAIL` line in `tools/build.mjs`, then run `node tools/build.mjs`.
+   Better later: a Cal.com or Calendly "Intro call" link in place of `mailto:`.
 2. **Send a better photo.** `img/manish.png` is 260x323 px, cut from your resume. A 1200 px wide photo (plain wall, daylight,
-   shoulders up) will look much sharper in the hero and About sections. Keep the file name or update both `src` attributes.
-3. **Check the facts.** The site uses only numbers from your resume: 5 s to 1.5 s, CSV 60% faster, deletes 60 to 70% faster,
-   HackAIthon 2025, AINA 2024, GATE 98.7, US trip 2026. Change anything that is wrong. The diff and code on the page are
-   rewritten examples, not Optym code. Keep it that way: never publish employer code or customer names.
+   shoulders up) will look much sharper in the About section. Keep the file name `img/manish.png`.
+3. **Check the facts.** The site uses only facts from your resume: about 5 s to 1.5 s, CSV ingestion about 60% faster,
+   retrieval and deletion 60 to 70% faster, HackAIthon 2025 win, SkyLark Labs 2024, C3i Hub 2023 and the AINA 2024 paper,
+   M.Tech at IIT Jammu from 2022. Code, query plans and diagrams are illustrations written for the site and are labelled
+   that way. Keep it so: never publish employer code, plans, table names or customer names.
 4. **Check your employment contract.** Many contracts restrict side work or require approval. Read yours before taking
    your first client.
 
@@ -24,7 +23,7 @@ The site is plain HTML, so any static host works.
 
 **Option A: GitHub Pages (simplest, you already have GitHub)**
 1. Create a repo named `Manishpandey-0.github.io`.
-2. Upload everything in `D:\manish-portfolio` **except** `.taste-skill`, `shots` and `content` (those are working files).
+2. Push the folder (git ignores the working folders `.hallmark`, `.taste-skill` and `shots`).
 3. Settings > Pages > Deploy from branch `main`. The site goes live at `https://manishpandey-0.github.io`.
 
 **Option B: Netlify or Cloudflare Pages**: drag the folder onto app.netlify.com/drop. Done in a minute.
@@ -39,14 +38,14 @@ That is the best possible content for a freelance backend engineer, because clie
 
 **For every fix you are proud of:**
 
-1. **Write it once** as Markdown in `content/articles/<slug>.md` (copy one of the three drafts as a template).
+1. **Write it once** as Markdown in `content/articles/<slug>.md` (copy one of the three notes as a template; a `> ` line becomes a note box).
    Shape that works:
    - the problem in one paragraph, in plain words (what was slow, how slow);
    - the "before" code;
    - the "after" code;
    - what changed in numbers;
    - the trade-offs (when *not* to do this). This part builds trust.
-2. **Publish on your site**: `node tools/build-articles.mjs`, add a row to the Writing list in `index.html`, upload.
+2. **Publish on your site**: `node tools/build.mjs`, add it to the Writing section in `index.html`, push.
 3. **Cross-post to Medium**: Import a story > paste your site URL. Medium keeps a canonical link to your site, so Google
    credits your site. Add it to the publications *Level Up Coding*, *ITNEXT* or *.NET Programming* for more readers.
 4. **LinkedIn post (not the full article)**: 120 to 200 words + one image of the before/after code
@@ -123,7 +122,10 @@ Rules that keep the rate high:
 
 ## 7. Updating the site
 
-- Text: edit `index.html` directly.
-- New article: add `content/articles/<slug>.md`, run `node tools/build-articles.mjs`, add a row in the Writing section.
-- New service or case study: copy an existing card or row in `index.html`.
-- The `assets/` folder is the design kit; leave it as it is.
+- Text on the home page: edit `index.html` directly.
+- Notes, case studies and the privacy page are Markdown in `content/articles`, `content/work` and `content/pages`.
+  Run `node tools/build.mjs` after any change; it also rewrites `sitemap.xml`.
+- New case study: copy `content/work/sql-server-latency.md`, fill in the front matter (outcome, where, role, stack), build,
+  then add a row to the work table in `index.html`. End every case with a "What is real on this page" note.
+- Styles live in `css/` (`tokens.css` holds every colour and font), behaviour in `js/site.js`. No packages, no build step
+  beyond the Markdown script.

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>An AI assistant for logistics work, Manish Pandey</title>
+<meta name="description" content="Azure OpenAI with retrieval, PDF parsing and SQL generation, wired into a logistics platform's own entities.">
+<link rel="canonical" href="https://manishpandey-0.github.io/work/ai-assistant.html">
+<meta property="og:type" content="case">
+<meta property="og:url" content="https://manishpandey-0.github.io/work/ai-assistant.html">
+<meta property="og:title" content="An AI assistant for logistics work, Manish Pandey">
+<meta property="og:description" content="Azure OpenAI with retrieval, PDF parsing and SQL generation, wired into a logistics platform's own entities.">
+<meta property="og:image" content="https://manishpandey-0.github.io/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="container mast__bar">
+    <ul class="mast__links" aria-label="Sections">
+      <li><a href="../index.html#work" aria-current="page">Work</a></li>
+      <li><a href="../index.html#writing">Writing</a></li>
+      <li><a href="../index.html#about">About</a></li>
+    </ul>
+    <a class="mast__mark" href="../index.html" aria-label="Manish Pandey, home">Manish Pandey</a>
+    <a class="mast__mail" href="../index.html#contact">Get in touch</a>
+  </div>
+</header>
+<main id="main">
+  <article>
+    <header class="page-head"><div class="container">
+      <a class="crumb link" href="../index.html#work">Work</a>
+      <h1>An AI assistant for logistics work</h1>
+      <p class="lead">Azure OpenAI with retrieval, PDF parsing and SQL generation, wired into a logistics platform’s own entities.</p>
+      <dl class="facts">
+        <div class="facts__outcome"><dt>Outcome</dt><dd>Led the team that won Optym’s HackAIthon in 2025</dd></div>
+        <div><dt>Where</dt><dd>Optym, logistics software</dd></div>
+        <div><dt>Role</dt><dd>Architect and backend engineer; team lead at HackAIthon 2025</dd></div>
+        <div><dt>Stack</dt><dd>Azure OpenAI, retrieval-augmented generation, C#, .NET, SQL Server</dd></div>
+      </dl>
+    </div></header>
+    <div class="container prose">
+      <div class="prose__body">
+<h2>Two pieces of work</h2>
+<p>At Optym’s HackAIthon in 2025 I led the team that won, with an AI assistant for logistics workflows: natural language in, PDF reading, and backend orchestration behind it.</p>
+<p>Separately, as part of my job, I architected and built a multi-modal AI assistant for the platform.</p>
+<h2>What the assistant does</h2>
+<ul><li><strong>Creates and manages records by conversation.</strong> Users set up carriers, drivers, time-off requests and other operational data by describing them, instead of filling in forms.</li><li><strong>Reads PDFs.</strong> Documents that arrive as PDFs become structured data the platform can use.</li><li><strong>Answers questions from the database</strong> by generating SQL against the operational data.</li><li><strong>Retrieves context</strong> with retrieval-augmented generation, so answers rest on the platform’s own documents.</li><li><strong>Predictive analytics and voice input</strong>, alongside text.</li></ul>
+<figure class="flow" aria-label="Simplified diagram of an assistant's request path">
+<ol class="flow__steps">
+<li><b>Request</b><span>text or voice from a user</span></li>
+<li><b>Assistant API</b><span>.NET, decides what the request needs</span></li>
+<li><b>Context</b><span>retrieval over documents, PDF parsing, generated SQL</span></li>
+<li><b>Model</b><span>Azure OpenAI writes the answer or the command</span></li>
+<li><b>Platform</b><span>entities created through the existing backend</span></li>
+</ol>
+<figcaption>A simplified diagram of how an assistant like this fits together, drawn for this page. The production design is Optym's.</figcaption>
+</figure>
+<h2>What I would insist on in any assistant like this</h2>
+<p>These are my rules for the work, not a description of Optym’s code:</p>
+<ul><li>Writes go through the same API and validation as the rest of the product, never straight to the database.</li><li>Generated SQL runs read-only, with a time limit, and is logged.</li><li>Every answer that came from a document can point back to that document.</li></ul>
+<h2>What is real on this page</h2>
+<aside class="note"><p>The hackathon win, my role and the assistant’s capabilities come from my work at Optym. The diagram is simplified and drawn for this page. No prompts, code or data from Optym appear here.</p></aside>
+      </div>
+      <div class="prose__end">
+      <a class="link" href="../index.html#work">All work</a>
+      <a class="btn" href="mailto:manishpandey0000012@gmail.com?subject=A%20slow%20query">Send me your slow query</a>
+    </div>
+    </div>
+  </article>
+</main>
+<footer class="colophon">
+  <div class="container">
+    <p>© 2026 Manish Pandey. Set in Bodoni Moda and Geist, built by hand as static pages, with no cookies or analytics. <a href="../privacy.html">Privacy</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
