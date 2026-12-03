@@ -80,6 +80,19 @@
     select(tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0], false);
   });
 
+  // Copy the email address, for visitors without a mail app set up.
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    const status = document.getElementById(btn.getAttribute('aria-describedby'));
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        if (status) status.textContent = 'Address copied.';
+      } catch {
+        if (status) status.textContent = 'Copying is blocked here. Select the address above instead.';
+      }
+    });
+  });
+
   // A slow drift on the hero headline as the page scrolls away from it.
   const drift = document.querySelector('[data-drift]');
   if (drift && !reduce.matches) {

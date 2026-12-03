@@ -13,7 +13,6 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = 'https://manishpandey-0.github.io';
-const EMAIL = 'manishpandey0000012@gmail.com';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -92,6 +91,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
   <div class="container mast__bar">
     <ul class="mast__links" aria-label="Sections">
       <li><a href="${up}index.html#work"${type === 'case' ? ' aria-current="page"' : ''}>Work</a></li>
+      <li><a href="${up}index.html#services">Services</a></li>
       <li><a href="${up}index.html#writing"${type === 'article' ? ' aria-current="page"' : ''}>Writing</a></li>
       <li><a href="${up}index.html#about">About</a></li>
     </ul>
@@ -112,7 +112,7 @@ const foot = (up) => `<footer class="colophon">
 
 const end = (up, back) => `<div class="prose__end">
       <a class="link" href="${back.href}">${back.text}</a>
-      <a class="btn" href="mailto:${EMAIL}?subject=A%20slow%20query">Send me your slow query</a>
+      <a class="btn" href="${up}index.html#contact">Discuss your performance problem</a>
     </div>`;
 
 function article(meta, body) {

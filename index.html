@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Manish Pandey, backend engineer for .NET and SQL Server performance</title>
-<meta name="description" content="Freelance backend engineer. I make slow C#, EF Core and SQL Server systems fast, and show the measurements: one critical operation went from about 5 seconds to 1.5.">
+<meta name="description" content="Freelance backend engineer: .NET backend engineering, EF Core optimization and SQL Server performance tuning. One critical operation went from about 5 seconds to 1.5.">
 <link rel="canonical" href="https://manishpandey-0.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://manishpandey-0.github.io/">
 <meta property="og:title" content="Manish Pandey, backend engineering, measured">
-<meta property="og:description" content="I make slow .NET and SQL Server backends fast, with numbers.">
+<meta property="og:description" content="I make .NET applications and SQL Server workloads faster, with measurable results.">
 <meta property="og:image" content="https://manishpandey-0.github.io/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,6 +32,7 @@
   <div class="container mast__bar">
     <ul class="mast__links" aria-label="Sections">
       <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
       <li><a href="#writing">Writing</a></li>
       <li><a href="#about">About</a></li>
     </ul>
@@ -47,10 +48,10 @@
       <h1 id="hero-h" data-drift>Backend engineering, measured.</h1>
       <div class="hero__foot">
         <div class="hero__intro">
-          <p class="lead">I make slow .NET and SQL Server backends fast, with numbers.</p>
+          <p class="lead">I make .NET applications and SQL Server workloads faster — with measurable results.</p>
           <div class="hero__actions">
-            <a class="btn" href="mailto:manishpandey0000012@gmail.com?subject=A%20slow%20query">Send me your slow query</a>
-            <a class="link" href="#work">See the work</a>
+            <a class="btn" href="#contact">Discuss your performance problem</a>
+            <a class="btn btn--quiet" href="#work">See the work</a>
           </div>
         </div>
         <figure class="measure" data-measure aria-labelledby="measure-cap">
@@ -124,30 +125,30 @@
             <td class="index__kind">Internship</td>
           </tr>
           <tr data-reveal style="--i:5">
-            <td class="index__title"><a href="https://link.springer.com/chapter/10.1007/978-3-031-57916-5_33" rel="noopener">Reinforcement learning research</a></td>
+            <td class="index__title"><a href="https://link.springer.com/chapter/10.1007/978-3-031-57916-5_33" rel="noopener">Location privacy with deep Q-learning</a></td>
             <td class="index__where">C3i Hub, 2023</td>
-            <td class="index__result">Paper at AINA 2024</td>
+            <td class="index__result">First author, AINA 2024</td>
             <td class="index__kind">Paper</td>
           </tr>
         </tbody>
       </table>
-      <p class="index__note">Employer work is described, never copied: the code and diagrams on this site are written for it, and no Optym code or data appears.</p>
+      <p class="index__note">Employer work is described, never copied: the code and diagrams on this site are drawn for it, and no Optym code or data appears.</p>
     </div>
   </section>
 
-  <section class="section section--l" id="case" aria-labelledby="case-h">
+  <section class="section" id="case" aria-labelledby="case-h">
     <div class="container">
       <div class="section__head">
         <h2 id="case-h" data-reveal>How 5 seconds became 1.5</h2>
-        <p class="lead" data-reveal style="--i:1">Read the plan first. Change one thing. Measure again.</p>
+        <p class="lead" data-reveal style="--i:1">Four steps, in this order, every time.</p>
       </div>
       <div class="case">
         <div>
           <ol class="case__steps">
-            <li data-reveal><h3>Read the plans</h3><p>Before any change.</p></li>
-            <li data-reveal style="--i:1"><h3>Fit the indexes</h3><p>To each filter, join and sort.</p></li>
-            <li data-reveal style="--i:2"><h3>Rewrite the queries</h3><p>Procedures refactored to use them.</p></li>
-            <li data-reveal style="--i:3"><h3>Measure again</h3><p>Same operation, same timer.</p></li>
+            <li data-reveal><h3>Inspect execution plans</h3><p>See where SQL Server actually spends its time.</p></li>
+            <li data-reveal style="--i:1"><h3>Align indexes with query patterns</h3><p>Let the database go straight to the rows it needs.</p></li>
+            <li data-reveal style="--i:2"><h3>Refactor expensive operations</h3><p>Rewrite the queries and procedures doing needless work.</p></li>
+            <li data-reveal style="--i:3"><h3>Benchmark the result</h3><p>Time the same operation the same way, before and after.</p></li>
           </ol>
           <p class="case__more"><a class="link" href="work/sql-server-latency.html">Read the case study</a></p>
         </div>
@@ -158,8 +159,13 @@
           </div>
           <div class="planview__panels">
             <div class="planview__panel" role="tabpanel" id="plan-before" aria-labelledby="tab-before">
-              <h3>Read everything, then look up</h3>
-                            <ol class="tree">
+              <h3>Reading the whole book to find one name</h3>
+              <div class="scan" aria-hidden="true">
+                <span class="scan__label">Rows SQL Server reads</span>
+                <span class="scan__table"><span class="scan__read"></span></span>
+                <span class="scan__ends"><span>first row</span><span>last row</span></span>
+              </div>
+              <ol class="tree">
                 <li><code>SELECT</code><span>result</span></li>
                 <li style="--lvl:1"><code>Sort</code><span>in memory</span></li>
                 <li style="--lvl:2"><code>Nested Loops</code><span>join</span></li>
@@ -168,8 +174,13 @@
               </ol>
             </div>
             <div class="planview__panel" role="tabpanel" id="plan-after" aria-labelledby="tab-after">
-              <h3>Go straight to the rows</h3>
-                            <ol class="tree">
+              <h3>Using the index at the back instead</h3>
+              <div class="scan scan--seek" aria-hidden="true">
+                <span class="scan__label">Rows SQL Server reads</span>
+                <span class="scan__table"><span class="scan__read"></span></span>
+                <span class="scan__ends"><span>first row</span><span>last row</span></span>
+              </div>
+              <ol class="tree">
                 <li><code>SELECT</code><span>result</span></li>
                 <li style="--lvl:1"><code>Nested Loops</code><span>join</span></li>
                 <li class="is-good" style="--lvl:2"><code>Index Seek</code><span>matching rows</span></li>
@@ -183,19 +194,35 @@
     </div>
   </section>
 
-  <section class="section section--l" id="services" aria-labelledby="services-h">
-    <div class="container problems">
-      <div class="problems__head">
-        <h2 id="services-h" data-reveal>Problems I take on</h2>
-        <p class="lead" data-reveal style="--i:1">Fixed-scope work, quoted after a first call.</p>
+  <section class="section" id="services" aria-labelledby="services-h">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="services-h" data-reveal>Three services, one backend</h2>
+        <p class="lead" data-reveal style="--i:1">Each works on a different layer of the same system.</p>
       </div>
-      <ul class="rows">
-        <li data-reveal><h3>An endpoint slowed as data grew</h3><p>Plans, indexes, query rewrites.<small>SQL Server, T-SQL</small></p></li>
-        <li data-reveal style="--i:1"><h3>EF Core does too much work</h3><p>Projections, untracked reads, set-based writes.<small>EF Core 7 and later</small></p></li>
-        <li data-reveal style="--i:2"><h3>Imports and bulk jobs time out</h3><p>Stream, bulk copy, merge in sets.<small>SqlBulkCopy, k6</small></p></li>
-        <li data-reveal style="--i:3"><h3>A codebase that resists change</h3><p>APIs with clear boundaries.<small>Clean Architecture, CQRS, MediatR</small></p></li>
-        <li data-reveal style="--i:4"><h3>AI on your own records</h3><p>Retrieval, PDF parsing, SQL generation.<small>Azure OpenAI, .NET</small></p></li>
-      </ul>
+      <figure class="arch" data-reveal aria-labelledby="arch-cap">
+        <div class="arch__map">
+          <div class="arch__node arch__node--edge"><b>Callers</b><span>web and mobile apps, integrations</span></div>
+          <span class="arch__link" aria-hidden="true"></span>
+          <div class="arch__app">
+            <p class="arch__name">ASP.NET Core API</p>
+            <ol class="arch__layers">
+              <li data-svc="1"><b>API</b><span>endpoints, validation</span></li>
+              <li data-svc="1"><b>Application</b><span>CQRS commands and queries, MediatR</span></li>
+              <li data-svc="1"><b>Domain</b><span>entities and rules</span></li>
+              <li data-svc="2"><b>Infrastructure</b><span>EF Core, the DbContext</span></li>
+            </ol>
+          </div>
+          <span class="arch__link" aria-hidden="true"></span>
+          <div class="arch__node arch__node--db" data-svc="3"><b>SQL Server</b><span>tables, indexes, stored procedures</span></div>
+        </div>
+        <figcaption id="arch-cap">How I structure a .NET backend, and where each service works. A general diagram, not a client’s system.</figcaption>
+      </figure>
+      <ol class="services">
+        <li data-reveal><h3>.NET backend engineering</h3><p>REST APIs in C# with clear boundaries, so new features stay cheap to add.</p><small>Clean Architecture, CQRS, MediatR, DDD</small></li>
+        <li data-reveal style="--i:1"><h3>EF Core optimization</h3><p>Queries that load only what they need, and bulk changes in one statement.</p><small>Projections, no-tracking reads, ExecuteUpdate</small></li>
+        <li data-reveal style="--i:2"><h3>SQL Server performance tuning</h3><p>Execution plans, indexes and rewritten procedures, with timings before and after.</p><small>T-SQL, stored procedures, k6</small></li>
+      </ol>
     </div>
   </section>
 
@@ -213,7 +240,7 @@
       </div>
       <ol class="ledger">
         <li data-reveal><span class="when">From 2022</span><h3>IIT Jammu</h3><p>M.Tech in computer science, data science track.</p></li>
-        <li data-reveal style="--i:1"><span class="when">2023</span><h3>C3i Hub</h3><p>Reinforcement learning and location privacy. A paper accepted at AINA 2024.</p></li>
+        <li data-reveal style="--i:1"><span class="when">2023</span><h3>C3i Hub</h3><p>Deep Q-learning for location privacy. First author of a paper at AINA 2024.</p></li>
         <li data-reveal style="--i:2"><span class="when">2024</span><h3>SkyLark Labs</h3><p>LiDAR 3D object detection, with inference on ONNX Runtime.</p></li>
         <li data-reveal style="--i:3"><span class="when">Aug 2024 on</span><h3>Optym</h3><p>Backend engineer on logistics software: C#, .NET, EF Core, SQL Server.</p></li>
         <li data-reveal style="--i:4"><span class="when">2025</span><h3>HackAIthon</h3><p>Led the team that won Optym’s HackAIthon.</p></li>
@@ -221,7 +248,7 @@
     </div>
   </section>
 
-  <section class="section section--l" id="writing" aria-labelledby="writing-h">
+  <section class="section" id="writing" aria-labelledby="writing-h">
     <div class="container">
       <div class="section__head">
         <h2 id="writing-h" data-reveal>Notes from the database</h2>
@@ -229,19 +256,25 @@
       </div>
       <div class="contents">
         <article class="contents__lead" data-reveal>
-          <a href="writing/ef-core-bulk-updates.html">
-            <h3>Bulk updates in EF Core without loading entities</h3>
-            <p>One statement instead of thousands, and when SaveChanges still wins.</p>
+          <a href="writing/sql-server-bulk-imports.html">
+            <h3>Fast CSV imports into SQL Server</h3>
+            <p>Thousands of row-by-row saves, replaced by one set-based operation.</p>
           </a>
           <span class="meta">3 min read</span>
-          <pre class="code" tabindex="0" aria-label="Example: ExecuteUpdateAsync"><code>await db.Loads
-    .Where(l =&gt; l.DriverId == fromId)
-    .ExecuteUpdateAsync(s =&gt; s
-        .SetProperty(l =&gt; l.DriverId, toId), ct);</code></pre>
+          <figure class="pipe" aria-labelledby="pipe-cap">
+            <ol class="pipe__steps">
+              <li><b>CSV file</b><span>uploaded by a customer</span></li>
+              <li><b>Stream and validate</b><span>C#, row by row, in memory once</span></li>
+              <li><b>Bulk copy</b><span>SqlBulkCopy into a staging table</span></li>
+              <li><b>One MERGE</b><span>insert or update the real table</span></li>
+            </ol>
+            <p class="pipe__side"><b>Rows that fail</b><span>go back to the user with their line numbers</span></p>
+            <figcaption id="pipe-cap">The set-based import pattern from the note. A general pattern, not an employer’s importer.</figcaption>
+          </figure>
         </article>
         <ul class="contents__list">
-          <li data-reveal style="--i:1"><a href="writing/ef-core-bulk-reads.html"><h3>Fast bulk reads in EF Core</h3><p>Projection, no tracking, split queries and paging by key.</p></a><span class="meta">2 min read</span></li>
-          <li data-reveal style="--i:2"><a href="writing/sql-server-bulk-imports.html"><h3>Fast CSV imports into SQL Server</h3><p>Bulk copy into staging, then one set-based merge.</p></a><span class="meta">3 min read</span></li>
+          <li data-reveal style="--i:1"><a href="writing/ef-core-bulk-updates.html"><h3>Bulk updates in EF Core without loading entities</h3><p>One statement instead of thousands, and when SaveChanges still wins.</p></a><span class="meta">3 min read</span></li>
+          <li data-reveal style="--i:2"><a href="writing/ef-core-bulk-reads.html"><h3>Fast bulk reads in EF Core</h3><p>Projection, no tracking, split queries and paging by key.</p></a><span class="meta">2 min read</span></li>
         </ul>
       </div>
     </div>
@@ -251,15 +284,20 @@
     <div class="container">
       <h2 id="contact-h" data-reveal>Tell me what is slow.</h2>
       <div class="close__grid">
-        <div>
-          <a class="close__mail link" href="mailto:manishpandey0000012@gmail.com?subject=A%20slow%20query">manishpandey0000012@gmail.com</a>
-          <p class="lead">Send the query, the plan or the endpoint.</p>
+        <div class="close__reach">
+          <p class="close__mail" id="mail-address">manishpandey0000012@gmail.com</p>
+          <div class="close__actions">
+            <a class="btn" href="mailto:manishpandey0000012@gmail.com?subject=Performance%20problem&amp;body=What%20is%20slow%3A%0A%0AHow%20slow%2C%20with%20numbers%20if%20you%20have%20them%3A%0A%0AStack%20(.NET%2C%20EF%20Core%20and%20SQL%20Server%20versions)%3A%0A">Email me about it</a>
+            <button class="btn btn--quiet" type="button" data-copy="manishpandey0000012@gmail.com" aria-describedby="copy-status">Copy address</button>
+          </div>
+          <p class="close__status" id="copy-status" role="status" aria-live="polite"></p>
+          <p class="close__where">Based in India, UTC+5:30. <a class="link" href="https://github.com/Manishpandey-0" rel="me noopener">GitHub</a> and <a class="link" href="https://www.linkedin.com/in/manish-iitj/" rel="me noopener">LinkedIn</a>.</p>
         </div>
-        <dl class="close__facts">
-          <div><dt>Based in</dt><dd>India, UTC+5:30</dd></div>
-          <div><dt>Code</dt><dd><a class="link" href="https://github.com/Manishpandey-0" rel="me noopener">GitHub</a></dd></div>
-          <div><dt>Profile</dt><dd><a class="link" href="https://www.linkedin.com/in/manish-iitj/" rel="me noopener">LinkedIn</a></dd></div>
-        </dl>
+        <ol class="engage">
+          <li><h3>Send the problem</h3><p>What is slow, how slow, and your .NET and SQL Server versions.</p></li>
+          <li><h3>A short call</h3><p>We agree on the scope and a fixed price before any work starts.</p></li>
+          <li><h3>The fix, measured</h3><p>You get the change with its before and after numbers.</p></li>
+        </ol>
       </div>
     </div>
   </section>
