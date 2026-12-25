@@ -186,7 +186,7 @@ const home = head({
   title: 'Manish Pandey, senior software engineer: .NET, SQL Server, React and AI', path: '', up: '', type: 'website',
   description: 'Senior software engineer who makes slow .NET and SQL Server systems fast, and builds AI features. 26 projects, services, and open to software engineer roles.',
   extra: `<script>document.documentElement.classList.add('js')</script>
-<style>:where(.js) body{background:#173f3a}.js .plain{display:none}</style>
+<style>@view-transition{navigation:auto}:where(.js) body{background:#173f3a}.js .plain{display:none}</style>
 <noscript><link rel="stylesheet" href="css/page.css"></noscript>
 <link rel="preload" href="js/app.js" as="script">
 <script type="application/ld+json">${JSON.stringify(person)}</script>
