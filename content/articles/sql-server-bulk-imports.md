@@ -1,6 +1,8 @@
 ---
 title: Fast CSV imports into SQL Server
 slug: sql-server-bulk-imports
+tone: mustard
+art: import
 summary: Stream and validate in C#, SqlBulkCopy into staging, then one set-based MERGE.
 ---
 
@@ -8,7 +10,7 @@ summary: Stream and validate in C#, SqlBulkCopy into staging, then one set-based
 
 A CSV importer usually starts life as a loop: read a line, map it to an entity, check whether it already exists, save it through EF Core. It works, and it gets slower with every customer who sends a bigger file.
 
-At work I led an optimisation of CSV ingestion on a logistics platform that made it about 60% faster. The details of that system stay with my employer. This note is the set-based pattern I reach for on imports like it: stop treating an import as thousands of small saves and treat it as one operation.
+At work I built the bulk persistence layer behind CSV imports on a logistics platform. Re-importing 20,000 loads went from 6 to 10 minutes per batch to under one minute for the whole file, in pre-production benchmarks. The details of that system stay with my employer. This note is the set-based pattern I reach for on imports like it: stop treating an import as thousands of small saves and treat it as one operation.
 
 > The code here is written for this note, with made-up table names. It is a general pattern, not a description of my employer's importer.
 

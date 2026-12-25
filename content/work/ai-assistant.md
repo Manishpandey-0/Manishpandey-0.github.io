@@ -1,30 +1,35 @@
 ---
 title: An AI assistant for logistics work
 slug: ai-assistant
-summary: Azure OpenAI with retrieval, PDF parsing and SQL generation, wired into a logistics platform's own entities.
+tone: navy
+art: router
+summary: A GPT-4o assistant prototype with retrieval and SQL generation, and the LLM features that reached the product.
 where: Optym, logistics software
-role: Architect and backend engineer; team lead at HackAIthon 2025
-stack: Azure OpenAI, retrieval-augmented generation, C#, .NET, SQL Server
+role: Team lead at HackAIthon 2025; C#/.NET engineer on the assistant prototypes
+stack: GPT-4o, Azure OpenAI, RAG, LangChain, ChromaDB, C#, ASP.NET Core, Python, FastAPI
 outcome: Led the team that won Optym's HackAIthon in 2025
 ---
 
-## Two pieces of work
+## Prototype and product
 
-At Optym's HackAIthon in 2025 I led the team that won, with an AI assistant for logistics workflows: natural language in, PDF reading, and backend orchestration behind it.
+Between December 2024 and July 2025 I worked on AI assistant prototypes at Optym's internal hackathons, and led the team that won the 2025 HackAIthon. Separately, I have shipped LLM features in the product itself. This page covers both and keeps them apart.
 
-Separately, as part of my job, I architected and built a multi-modal AI assistant for the platform.
+## What I built in the prototypes
 
-## What the assistant does
+- **The intent router.** GPT-4o decides what a request needs, then hands it to a pluggable C# tool: entity lookup, dispatch optimization or a bulk edit.
+- **Calls made as the user.** The user's own token travels with each request to the platform's APIs.
+- **Availability filters in plain language**, with chat history kept for the session, built during a 24-hour hackathon.
 
-- **Creates and manages records by conversation.** Users set up carriers, drivers, time-off requests and other operational data by describing them, instead of filling in forms.
-- **Reads PDFs.** Documents that arrive as PDFs become structured data the platform can use.
-- **Answers questions from the database** by generating SQL against the operational data.
-- **Retrieves context** with retrieval-augmented generation, so answers rest on the platform's own documents.
-- **Predictive analytics and voice input**, alongside text.
+## What I contributed to as part of the team
+
+- **Retrieval.** A Python and FastAPI service using LangChain, spaCy and ChromaDB, with curated business rules and 452 synonym vectors so the assistant understands the domain's vocabulary.
+- **Text to SQL.** Grounded in 22 documented tables and 51 worked examples. When a query fails, the error goes back to the model for another attempt.
+- **Records by conversation.** Descriptions and rate-confirmation PDFs become structured data, sent through the existing bulk-upload APIs with errors shown per field.
+- **Handling-time prediction.** Random Forest models per location, with a Gradient Boosting fallback, trained on 35,908 past stops.
 
 <figure class="flow" aria-label="Simplified diagram of an assistant's request path">
 <ol class="flow__steps">
-<li><b>Request</b><span>text or voice from a user</span></li>
+<li><b>Request</b><span>a question or instruction in plain language</span></li>
 <li><b>Assistant API</b><span>.NET, decides what the request needs</span></li>
 <li><b>Context</b><span>retrieval over documents, PDF parsing, generated SQL</span></li>
 <li><b>Model</b><span>Azure OpenAI writes the answer or the command</span></li>
@@ -32,6 +37,11 @@ Separately, as part of my job, I architected and built a multi-modal AI assistan
 </ol>
 <figcaption>A simplified diagram of how an assistant like this fits together, drawn for this page. The production design is Optym's.</figcaption>
 </figure>
+
+## What went into the product
+
+- **Rate confirmations read by an LLM.** It replaced a set of hand-written PDF parsers, one per broker. I hardened it against empty and malformed model output, and kept it working when the model behind it was retired.
+- **An AI voice agent.** I connected a third-party agent to the optimizer through its own microservice, with Azure Service Bus, SignalR updates and settings per organization.
 
 ## What I would insist on in any assistant like this
 
@@ -43,4 +53,4 @@ These are my rules for the work, not a description of Optym's code:
 
 ## What is real on this page
 
-> The hackathon win, my role and the assistant's capabilities come from my work at Optym. The diagram is simplified and drawn for this page. No prompts, code or data from Optym appear here.
+> The hackathon win, my role and the features come from my work at Optym. The diagram is simplified and drawn for this page. No prompts, code or data from Optym appear here.

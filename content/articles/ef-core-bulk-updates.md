@@ -1,6 +1,8 @@
 ---
 title: Bulk updates in EF Core without loading entities
 slug: ef-core-bulk-updates
+tone: apricot
+art: frame
 summary: ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.
 ---
 
@@ -8,7 +10,7 @@ summary: ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.
 
 Many slow endpoints are not doing anything clever. They move records from one owner to another, archive old rows, or delete rows that have expired, and they all follow the same pattern: load the rows, change them in a loop, call `SaveChanges`.
 
-That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one `UPDATE` per row back to SQL Server. On a logistics platform at work, reworking data retrieval and deletion workflows along these lines made them 60 to 70% faster.
+That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one `UPDATE` per row back to SQL Server.
 
 This note shows the pattern, and the cases where the old one is still right.
 

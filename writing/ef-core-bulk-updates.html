@@ -11,43 +11,41 @@
 <meta property="og:title" content="Bulk updates in EF Core without loading entities, Manish Pandey">
 <meta property="og:description" content="ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.">
 <meta property="og:image" content="https://manishpandey-0.github.io/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f1e7">
+<meta name="theme-color" content="#173f3a">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/page.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast">
-  <div class="container mast__bar">
-    <ul class="mast__links" aria-label="Sections">
-      <li><a href="../index.html#work">Work</a></li>
-      <li><a href="../index.html#services">Services</a></li>
-      <li><a href="../index.html#writing" aria-current="page">Writing</a></li>
-      <li><a href="../index.html#about">About</a></li>
-    </ul>
-    <a class="mast__mark" href="../index.html" aria-label="Manish Pandey, home">Manish Pandey</a>
-    <a class="mast__mail" href="../index.html#contact">Get in touch</a>
-  </div>
+<header class="nav t-apricot">
+  <a class="nav__n" href="../">Manish Pandey</a>
+  <nav aria-label="Pages"><a href="../">Home</a><a href="../#work" aria-current="true">Work</a><a href="../#experience">Experience</a><a href="../#skills">Skills</a><a href="../#services">Services</a><a href="../#contact">Contact</a></nav>
 </header>
 <main id="main">
-  <article>
-    <header class="page-head"><div class="container">
-      <a class="crumb link" href="../index.html#writing">Notes from the database</a>
-      <h1>Bulk updates in EF Core without loading entities</h1>
-      <p class="lead">ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.</p>
-      <p class="meta">Manish Pandey, 3 min read</p>
-    </div></header>
-    <div class="container prose">
-      <div class="prose__body">
+<article>
+<header class="top t-apricot">
+  <div>
+    <a class="crumb" href="../#writing">All articles</a>
+    <h1>Bulk updates in EF Core without loading entities</h1>
+    <p class="lead">ExecuteUpdate, ExecuteDelete and when SaveChanges still wins.</p>
+    <p class="meta">3 min read</p>
+  </div>
+  <canvas class="art" data-art="frame" aria-hidden="true"></canvas>
+</header>
+<div class="wrap">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-slow-version">The slow version</a></li><li><a href="#executeupdate-one-statement-nothing-loaded">ExecuteUpdate: one statement, nothing loaded</a></li><li><a href="#executedelete-for-purges">ExecuteDelete for purges</a></li><li><a href="#what-you-give-up">What you give up</a></li><li><a href="#when-savechanges-still-wins">When SaveChanges still wins</a></li></ol></nav>
+<div class="body">
 <p>Many slow endpoints are not doing anything clever. They move records from one owner to another, archive old rows, or delete rows that have expired, and they all follow the same pattern: load the rows, change them in a loop, call <code>SaveChanges</code>.</p>
-<p>That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one <code>UPDATE</code> per row back to SQL Server. On a logistics platform at work, reworking data retrieval and deletion workflows along these lines made them 60 to 70% faster.</p>
+<p>That pattern is fine for ten rows. For tens of thousands it means pulling every row over the network, building an entity for each one, tracking every change, and then sending one <code>UPDATE</code> per row back to SQL Server.</p>
 <p>This note shows the pattern, and the cases where the old one is still right.</p>
 <aside class="note"><p>The code here is written for this note, with made-up table names. It is not my employer’s code.</p></aside>
-<h2>The slow version</h2>
+<h2 id="the-slow-version">The slow version</h2>
 <pre class="code" tabindex="0"><code>var loads = await db.Loads
     .Where(l =&gt; l.DriverId == fromDriverId &amp;&amp; l.Status == LoadStatus.Planned)
     .ToListAsync(ct);
@@ -61,7 +59,7 @@ foreach (var load in loads)
 await db.SaveChangesAsync(ct);</code></pre>
 <p>Three costs hide in here:</p>
 <ul><li><strong>Materialisation.</strong> Every column of every matching row is read and turned into an object.</li><li><strong>Change tracking.</strong> The <code>DbContext</code> keeps a snapshot of each entity to work out what changed.</li><li><strong>Round trips.</strong> <code>SaveChanges</code> batches statements, but it still sends one <code>UPDATE</code> per row.</li></ul>
-<h2>ExecuteUpdate: one statement, nothing loaded</h2>
+<h2 id="executeupdate-one-statement-nothing-loaded">ExecuteUpdate: one statement, nothing loaded</h2>
 <p>Since EF Core 7, <code>ExecuteUpdateAsync</code> turns a LINQ query straight into a single <code>UPDATE ... WHERE</code>:</p>
 <pre class="code" tabindex="0"><code>var moved = await db.Loads
     .Where(l =&gt; l.DriverId == fromDriverId &amp;&amp; l.Status == LoadStatus.Planned)
@@ -70,7 +68,7 @@ await db.SaveChangesAsync(ct);</code></pre>
         .SetProperty(l =&gt; l.UpdatedAt, DateTime.UtcNow), ct);</code></pre>
 <p>SQL Server receives one statement. No rows travel to the app, nothing is tracked, and <code>moved</code> holds the number of rows changed. You can also compute the new value from the old one:</p>
 <pre class="code" tabindex="0"><code>.SetProperty(l =&gt; l.RetryCount, l =&gt; l.RetryCount + 1)</code></pre>
-<h2>ExecuteDelete for purges</h2>
+<h2 id="executedelete-for-purges">ExecuteDelete for purges</h2>
 <p>The same idea works for deletes. An archive job that loads parents with their children, calls <code>RemoveRange</code> and saves can become two statements, children first:</p>
 <pre class="code" tabindex="0"><code>var cutoff = DateTime.UtcNow.AddDays(-keepDays);
 
@@ -93,29 +91,27 @@ do
         .Take(5000)
         .ExecuteDeleteAsync(ct);
 } while (deleted &gt; 0);</code></pre>
-<h2>What you give up</h2>
+<h2 id="what-you-give-up">What you give up</h2>
 <p><code>ExecuteUpdate</code> and <code>ExecuteDelete</code> skip the change tracker, so:</p>
 <ul><li><strong>Entities already loaded in the same <code>DbContext</code> go stale.</strong> Reload them or use a fresh context.</li><li><strong><code>SaveChanges</code> interceptors and overrides do not run.</strong> If you stamp <code>UpdatedAt</code> or write audit rows there, set those columns yourself in the statement.</li><li><strong>Cascades configured only in EF are not applied.</strong> Delete children first, or rely on cascade rules in the database.</li><li><strong>Concurrency tokens are not checked</strong> unless you put them in the <code>Where</code>.</li></ul>
 <p>Wrap related statements in a transaction when they must succeed together:</p>
 <pre class="code" tabindex="0"><code>await using var tx = await db.Database.BeginTransactionAsync(ct);
 // ExecuteDeleteAsync on children, then parents
 await tx.CommitAsync(ct);</code></pre>
-<h2>When SaveChanges still wins</h2>
+<h2 id="when-savechanges-still-wins">When SaveChanges still wins</h2>
 <p>Keep the load-change-save pattern when:</p>
 <ul><li>each row needs different values worked out in C#;</li><li>domain rules on the entity must run (a method that validates a state change);</li><li>the batch is small and the code is clearer as plain object updates.</li></ul>
 <p>For everything else, the question I ask now is simple: does the app need to see these rows? If not, let SQL Server do the work in one statement.</p>
-      </div>
-      <div class="prose__end">
-      <a class="link" href="../index.html#writing">More notes</a>
-      <a class="btn" href="../index.html#contact">Discuss your performance problem</a>
-    </div>
-    </div>
-  </article>
+</div>
+</div>
+</article>
+<section class="more"><h2>Read next</h2><ul><li class="t-sky"><canvas class="art" data-art="filter" aria-hidden="true"></canvas><a href="../writing/ef-core-bulk-reads.html">Fast bulk reads in EF Core</a></li><li class="t-mustard"><canvas class="art" data-art="import" aria-hidden="true"></canvas><a href="../writing/sql-server-bulk-imports.html">Fast CSV imports into SQL Server</a></li><li class="t-navy"><canvas class="art" data-art="router" aria-hidden="true"></canvas><a href="../work/ai-assistant.html">An AI assistant for logistics work</a></li><li class="t-green"><canvas class="art" data-art="loads" aria-hidden="true"></canvas><a href="../work/sql-server-latency.html">From 20 seconds to 1.5</a></li></ul></section>
 </main>
-<footer class="colophon">
-  <div class="container">
-    <p>© 2026 Manish Pandey. Set in Bodoni Moda and Geist, built by hand as static pages, with no cookies or analytics. <a href="../privacy.html">Privacy</a>.</p>
-  </div>
-</footer>
+<section class="end">
+  <h2>Tell me what you need</h2>
+  <a class="btn" href="../#contact">Email me</a>
+  <p>© 2026 Manish Pandey. No cookies, no analytics. <a href="../privacy.html">Privacy</a></p>
+</section>
+<script src="../js/page.js" defer></script>
 </body>
 </html>

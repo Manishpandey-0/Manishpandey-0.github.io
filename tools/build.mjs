@@ -1,19 +1,24 @@
 #!/usr/bin/env node
-// Builds the long-form pages from Markdown. No packages needed.
-//   content/articles/*.md  ->  writing/<slug>.html   (notes)
-//   content/work/*.md      ->  work/<slug>.html      (case studies)
-//   content/pages/*.md     ->  <slug>.html           (privacy, 404)
-// plus sitemap.xml. Run from anywhere:  node tools/build.mjs
+// Builds the whole site:  npm install  once, then  npm run build
+//   src/app.js             ->  js/app.js and index.html   (the six main pages)
+//   content/articles/*.md  ->  writing/<slug>.html
+//   content/work/*.md      ->  work/<slug>.html           (case studies)
+//   content/pages/*.md     ->  <slug>.html                (privacy, 404)
+// plus sitemap.xml.
 //
 // Markdown supported: front matter (key: value), ## and ### headings, paragraphs,
 // - and 1. lists, ``` fenced code, `inline code`, **bold**, [links](url),
 // > note lines, and raw HTML blocks (a block whose first line starts with "<").
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { P, AREAS, ABOUT, XPF, EDU, AWARD, SKILL, SERVICES, OPENTO, NOTE, CASE, FINE } from '../src/data.js';
 
 const SITE = 'https://manishpandey-0.github.io';
+const MAIL = 'manishpandey0000012@gmail.com';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const id = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const typo = (s) => s.replace(/(\w)'(\w)/g, '$1’$2');
@@ -40,7 +45,7 @@ function md(body) {
     if (line.startsWith('```')) { flushAll(); code = { lines: [] }; continue; }
     if (/^<[a-z]/i.test(line)) { flushAll(); raw = [line]; continue; }
     const h = line.match(/^(#{1,3})\s+(.*)$/);
-    if (h) { flushAll(); if (h[1].length > 1) html.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
+    if (h) { flushAll(); if (h[1].length > 1) html.push(`<h${h[1].length} id="${id(h[2])}">${inline(h[2])}</h${h[1].length}>`); continue; }
     const q = line.match(/^>\s?(.*)$/);
     if (q) { flushPara(); flushList(); (note ||= []).push(q[1]); continue; }
     const li = line.match(/^\s*(?:-|\d+\.)\s+(.*)$/);
@@ -64,7 +69,7 @@ function read(file) {
   return { meta, body };
 }
 
-const head = ({ title, description, path, up, type = 'article', noindex = false }) => `<!doctype html>
+const head = ({ title, description, path, up, type = 'article', noindex = false, extra = '' }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -77,130 +82,132 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${SITE}/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f1e7">
+<meta name="theme-color" content="#173f3a">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${up}css/site.css">
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="mast">
-  <div class="container mast__bar">
-    <ul class="mast__links" aria-label="Sections">
-      <li><a href="${up}index.html#work"${type === 'case' ? ' aria-current="page"' : ''}>Work</a></li>
-      <li><a href="${up}index.html#services">Services</a></li>
-      <li><a href="${up}index.html#writing"${type === 'article' ? ' aria-current="page"' : ''}>Writing</a></li>
-      <li><a href="${up}index.html#about">About</a></li>
-    </ul>
-    <a class="mast__mark" href="${up}index.html" aria-label="Manish Pandey, home">Manish Pandey</a>
-    <a class="mast__mail" href="${up}index.html#contact">Get in touch</a>
-  </div>
-</header>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&display=swap" rel="stylesheet">
+${extra}</head>
 `;
 
-const foot = (up) => `<footer class="colophon">
-  <div class="container">
-    <p>© 2026 Manish Pandey. Set in Bodoni Moda and Geist, built by hand as static pages, with no cookies or analytics. <a href="${up}privacy.html">Privacy</a>.</p>
-  </div>
-</footer>
+const PAGES = [['', 'Home'], ['#work', 'Work'], ['#experience', 'Experience'], ['#skills', 'Skills'], ['#services', 'Services'], ['#contact', 'Contact']];
+const open = (up, tone, on) => `<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav t-${tone}">
+  <a class="nav__n" href="${up || './'}">Manish Pandey</a>
+  <nav aria-label="Pages">${PAGES.map(([h, t]) => `<a href="${up || './'}${h}"${h === on ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</nav>
+</header>
+`;
+const canvas = (art) => `<canvas class="art" data-art="${art}" aria-hidden="true"></canvas>`;
+const close = (up) => `<section class="end">
+  <h2>Tell me what you need</h2>
+  <a class="btn" href="${up || './'}#contact">Email me</a>
+  <p>© 2026 Manish Pandey. No cookies, no analytics. <a href="${up || './'}privacy.html">Privacy</a></p>
+</section>
+<script src="${up}js/page.js" defer></script>
 </body>
 </html>
 `;
 
-const end = (up, back) => `<div class="prose__end">
-      <a class="link" href="${back.href}">${back.text}</a>
-      <a class="btn" href="${up}index.html#contact">Discuss your performance problem</a>
-    </div>`;
+const list = (dir) => readdirSync(join(root, 'content', dir)).filter((f) => f.endsWith('.md')).sort().map((f) => {
+  const d = read(join(root, 'content', dir, f));
+  d.meta.slug ||= f.replace(/\.md$/, '');
+  return d;
+});
+const all = [...list('articles').map((d) => ({ ...d, dir: 'writing' })), ...list('work').map((d) => ({ ...d, dir: 'work' }))];
 
-function article(meta, body) {
-  const up = '../';
-  return head({ title: `${meta.title}, Manish Pandey`, description: meta.summary, path: `writing/${meta.slug}.html`, up, type: 'article' }) + `<main id="main">
-  <article>
-    <header class="page-head"><div class="container">
-      <a class="crumb link" href="${up}index.html#writing">Notes from the database</a>
-      <h1>${inline(meta.title)}</h1>
-      <p class="lead">${inline(meta.summary)}</p>
-      <p class="meta">Manish Pandey, ${meta.minutes} min read</p>
-    </div></header>
-    <div class="container prose">
-      <div class="prose__body">
-${md(body)}
-      </div>
-      ${end(up, { href: `${up}index.html#writing`, text: 'More notes' })}
-    </div>
-  </article>
-</main>
-` + foot(up);
-}
-
-function work(meta, body) {
-  const up = '../';
+// one template for articles and case studies; the front matter picks the colour (tone) and the drawing (art)
+function piece({ meta, body, dir }) {
+  const up = '../', study = dir === 'work', html = md(body);
+  const toc = [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)];
   const fact = (label, value, cls = '') => value ? `<div${cls ? ` class="${cls}"` : ''}><dt>${label}</dt><dd>${inline(value)}</dd></div>` : '';
-  return head({ title: `${meta.title}, Manish Pandey`, description: meta.summary, path: `work/${meta.slug}.html`, up, type: 'case' }) + `<main id="main">
-  <article>
-    <header class="page-head"><div class="container">
-      <a class="crumb link" href="${up}index.html#work">Work</a>
-      <h1>${inline(meta.title)}</h1>
-      <p class="lead">${inline(meta.summary)}</p>
-      <dl class="facts">
-        ${fact('Outcome', meta.outcome, 'facts__outcome')}
-        ${fact('Where', meta.where)}
-        ${fact('Role', meta.role)}
-        ${fact('Stack', meta.stack)}
-      </dl>
-    </div></header>
-    <div class="container prose">
-      <div class="prose__body">
-${md(body)}
-      </div>
-      ${end(up, { href: `${up}index.html#work`, text: 'All work' })}
-    </div>
-  </article>
-</main>
-` + foot(up);
-}
-
-function page(meta, body) {
-  const up = meta.slug === '404' ? '/' : '';
-  return head({ title: `${meta.title}, Manish Pandey`, description: meta.summary, path: `${meta.slug}.html`, up, type: 'website', noindex: meta.slug === '404' }) + `<main id="main">
-  <header class="page-head"><div class="container">
+  return head({ title: `${meta.title}, Manish Pandey`, description: meta.summary, path: `${dir}/${meta.slug}.html`, up, extra: `<link rel="stylesheet" href="${up}css/page.css">\n` }) + open(up, meta.tone, '#work') + `<main id="main">
+<article>
+<header class="top t-${meta.tone}">
+  <div>
+    <a class="crumb" href="${up}${study ? '#work' : '#writing'}">${study ? 'All work' : 'All articles'}</a>
     <h1>${inline(meta.title)}</h1>
-    ${meta.summary ? `<p class="lead">${inline(meta.summary)}</p>` : ''}
-  </div></header>
-  <div class="container prose">
-    <div class="prose__body">
-${md(body)}
-    </div>
+    <p class="lead">${inline(meta.summary)}</p>
+    <p class="meta">${meta.minutes} min read</p>
   </div>
+  ${canvas(meta.art)}
+</header>
+${study ? `<dl class="facts">${fact('Outcome', meta.outcome, 'facts__outcome')}${fact('Where', meta.where)}${fact('Role', meta.role)}${fact('Stack', meta.stack)}</dl>\n` : ''}<div class="wrap">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc.map((t) => `<li><a href="#${t[1]}">${t[2]}</a></li>`).join('')}</ol></nav>
+<div class="body">
+${html}
+</div>
+</div>
+</article>
+<section class="more"><h2>Read next</h2><ul>${all.filter((d) => d.meta.slug !== meta.slug).map((d) => `<li class="t-${d.meta.tone}">${canvas(d.meta.art)}<a href="${up}${d.dir}/${d.meta.slug}.html">${inline(d.meta.title)}</a></li>`).join('')}</ul></section>
 </main>
-` + foot(up);
+` + close(up);
 }
 
-const built = [];
-const run = (dir, outDir, render) => {
-  const src = join(root, 'content', dir);
-  if (!existsSync(src)) return;
-  if (outDir) mkdirSync(join(root, outDir), { recursive: true });
-  for (const f of readdirSync(src).filter((x) => x.endsWith('.md')).sort()) {
-    const { meta, body } = read(join(src, f));
-    meta.slug ||= f.replace(/\.md$/, '');
-    const rel = outDir ? `${outDir}/${meta.slug}.html` : `${meta.slug}.html`;
-    writeFileSync(join(root, rel), render(meta, body));
-    built.push(rel);
-    console.log(rel);
-  }
-};
-run('articles', 'writing', article);
-run('work', 'work', work);
-run('pages', '', page);
+function page({ meta, body }) {
+  const up = meta.slug === '404' ? '/' : '';
+  return head({ title: `${meta.title}, Manish Pandey`, description: meta.summary, path: `${meta.slug}.html`, up, type: 'website', noindex: meta.slug === '404', extra: `<link rel="stylesheet" href="${up}css/page.css">\n` }) + open(up, 'plain') + `<main id="main">
+<header class="top t-plain"><div><h1>${inline(meta.title)}</h1><p class="lead">${inline(meta.summary)}</p></div></header>
+<div class="wrap"><div class="body" style="grid-column:1/-1">
+${md(body)}
+</div></div>
+</main>
+` + close(up);
+}
 
-const urls = ['', ...built.filter((p) => p !== '404.html')];
+// The main pages are drawn by js/app.js. The same words also sit in the HTML as plain text,
+// for search engines and for visitors without scripts.
+const li = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const plain = `<main class="plain">
+<h1>Slow systems, made fast and kept simple</h1>
+${ABOUT.map((a) => `<p>${a}</p>`).join('\n')}
+<h2>Work</h2>
+${AREAS.map((a) => `<h3>${a}</h3>${li(P.filter((p) => p.a === a).map((p) => `<strong>${p.t}</strong>. ${p.s} ${p.res}`))}`).join('\n')}
+<h2>Articles and case studies</h2>
+${li([...NOTE, ...CASE].map((n) => `<a href="${n[2]}">${n[0]}</a>. ${n[1]}`))}
+<h2>Experience</h2>
+${XPF.map((x) => `<h3>${x.w}, ${x.r}</h3><p>${x.y}. ${x.s}</p>${li(x.g.flatMap((g) => g[1]).map((b) => `<strong>${b[0]}</strong>. ${b[1]}`))}`).join('\n')}
+<h2>Education and recognition</h2>
+${li([...EDU, ...AWARD].map((e) => e.join(', ')))}
+<h2>Skills</h2>
+${li(SKILL.map((s) => `<strong>${s[0]}</strong>: ${s[1].join(', ')}`))}
+<h2>Services</h2>
+${SERVICES.map((g) => `<h3>${g[0]}</h3>${li(g[1].map((s) => `<strong>${s[0]}</strong>. ${s[1]}`))}`).join('\n')}
+<h3>${OPENTO[0]}</h3><p>${OPENTO[1]}</p>
+<h2>Contact</h2>
+<p><a href="mailto:${MAIL}">${MAIL}</a>, <a href="https://github.com/Manishpandey-0">GitHub</a>, <a href="https://www.linkedin.com/in/manish-iitj/">LinkedIn</a></p>
+<p>${FINE} <a href="privacy.html">Privacy</a></p>
+</main>`;
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: 'Manish Pandey', jobTitle: 'Senior Software Engineer', url: `${SITE}/`, sameAs: ['https://github.com/Manishpandey-0', 'https://www.linkedin.com/in/manish-iitj/'], knowsAbout: ['C#', '.NET', 'EF Core', 'SQL Server', 'Query performance', 'Azure Service Bus', 'React', 'TypeScript', 'Azure OpenAI', 'Retrieval-augmented generation'], alumniOf: ['Indian Institute of Technology Jammu', 'Institute of Engineering and Management, Kolkata'] };
+const home = head({
+  title: 'Manish Pandey, senior software engineer: .NET, SQL Server, React and AI', path: '', up: '', type: 'website',
+  description: 'Senior software engineer who makes slow .NET and SQL Server systems fast, and builds AI features. 26 projects, services, and open to software engineer roles.',
+  extra: `<script>document.documentElement.classList.add('js')</script>
+<style>:where(.js) body{background:#173f3a}.js .plain{display:none}</style>
+<noscript><link rel="stylesheet" href="css/page.css"></noscript>
+<link rel="preload" href="js/app.js" as="script">
+<script type="application/ld+json">${JSON.stringify(person)}</script>
+`,
+}) + `<body>
+${plain}
+<script src="js/app.js"></script>
+</body>
+</html>
+`;
+
+for (const n of ['app', 'page']) await build({ entryPoints: [join(root, 'src', `${n}.js`)], bundle: true, minify: true, format: 'iife', outfile: join(root, 'js', `${n}.js`), logLevel: 'error' });
+const built = [];
+const put = (rel, html) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), html); built.push(rel); console.log(rel); };
+put('index.html', home);
+all.forEach((d) => put(`${d.dir}/${d.meta.slug}.html`, piece(d)));
+list('pages').forEach((d) => put(`${d.meta.slug}.html`, page(d)));
+
 writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}/${u}</loc></url>`).join('\n')}
+${built.filter((p) => p !== '404.html').map((u) => `  <url><loc>${SITE}/${u === 'index.html' ? '' : u}</loc></url>`).join('\n')}
 </urlset>
 `);
-console.log(`sitemap.xml\n${built.length} page(s) built`);
+console.log(`sitemap.xml\n${built.length} pages built`);

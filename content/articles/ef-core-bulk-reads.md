@@ -1,6 +1,8 @@
 ---
 title: Fast bulk reads in EF Core
 slug: ef-core-bulk-reads
+tone: sky
+art: filter
 summary: Projection, no tracking, split queries and paging by key.
 ---
 

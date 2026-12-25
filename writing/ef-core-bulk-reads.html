@@ -11,42 +11,40 @@
 <meta property="og:title" content="Fast bulk reads in EF Core, Manish Pandey">
 <meta property="og:description" content="Projection, no tracking, split queries and paging by key.">
 <meta property="og:image" content="https://manishpandey-0.github.io/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f1e7">
+<meta name="theme-color" content="#173f3a">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/page.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast">
-  <div class="container mast__bar">
-    <ul class="mast__links" aria-label="Sections">
-      <li><a href="../index.html#work">Work</a></li>
-      <li><a href="../index.html#services">Services</a></li>
-      <li><a href="../index.html#writing" aria-current="page">Writing</a></li>
-      <li><a href="../index.html#about">About</a></li>
-    </ul>
-    <a class="mast__mark" href="../index.html" aria-label="Manish Pandey, home">Manish Pandey</a>
-    <a class="mast__mail" href="../index.html#contact">Get in touch</a>
-  </div>
+<header class="nav t-sky">
+  <a class="nav__n" href="../">Manish Pandey</a>
+  <nav aria-label="Pages"><a href="../">Home</a><a href="../#work" aria-current="true">Work</a><a href="../#experience">Experience</a><a href="../#skills">Skills</a><a href="../#services">Services</a><a href="../#contact">Contact</a></nav>
 </header>
 <main id="main">
-  <article>
-    <header class="page-head"><div class="container">
-      <a class="crumb link" href="../index.html#writing">Notes from the database</a>
-      <h1>Fast bulk reads in EF Core</h1>
-      <p class="lead">Projection, no tracking, split queries and paging by key.</p>
-      <p class="meta">Manish Pandey, 2 min read</p>
-    </div></header>
-    <div class="container prose">
-      <div class="prose__body">
+<article>
+<header class="top t-sky">
+  <div>
+    <a class="crumb" href="../#writing">All articles</a>
+    <h1>Fast bulk reads in EF Core</h1>
+    <p class="lead">Projection, no tracking, split queries and paging by key.</p>
+    <p class="meta">2 min read</p>
+  </div>
+  <canvas class="art" data-art="filter" aria-hidden="true"></canvas>
+</header>
+<div class="wrap">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#1-project-to-what-the-caller-needs">1. Project to what the caller needs</a></li><li><a href="#2-turn-off-tracking-for-read-only-work">2. Turn off tracking for read-only work</a></li><li><a href="#3-split-queries-when-you-include-collections">3. Split queries when you include collections</a></li><li><a href="#4-page-by-key-not-by-offset">4. Page by key, not by offset</a></li><li><a href="#5-stream-instead-of-buffering">5. Stream instead of buffering</a></li><li><a href="#6-read-the-sql">6. Read the SQL</a></li><li><a href="#a-checklist-before-shipping-a-read">A checklist before shipping a read</a></li></ol></nav>
+<div class="body">
 <p>Many slow EF Core reads are not slow because of SQL Server. They are slow because the query asks for far more than the screen needs: every column, every child collection, tracked by a <code>DbContext</code> that will never save anything.</p>
 <p>These are the changes I reach for first on list screens and export endpoints, in the order I try them.</p>
 <aside class="note"><p>The code here is written for this note, with made-up table names. It is not my employer’s code.</p></aside>
-<h2>1. Project to what the caller needs</h2>
+<h2 id="1-project-to-what-the-caller-needs">1. Project to what the caller needs</h2>
 <pre class="code" tabindex="0"><code>// before: whole entities, every column, plus children
 var loads = await db.Loads
     .Include(l =&gt; l.Stops)
@@ -65,7 +63,7 @@ var rows = await db.Loads
         l.PickupAt))
     .ToListAsync(ct);</code></pre>
 <p><code>Select</code> changes the SQL itself. SQL Server reads fewer columns, can often answer from an index alone, and EF builds small records instead of full entities. A projection is never tracked, so you get the next point for free.</p>
-<h2>2. Turn off tracking for read-only work</h2>
+<h2 id="2-turn-off-tracking-for-read-only-work">2. Turn off tracking for read-only work</h2>
 <p>When you do need entities, but will not save them:</p>
 <pre class="code" tabindex="0"><code>var loads = await db.Loads
     .AsNoTracking()
@@ -73,7 +71,7 @@ var rows = await db.Loads
     .ToListAsync(ct);</code></pre>
 <p>For a context used only for queries, make it the default:</p>
 <pre class="code" tabindex="0"><code>options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);</code></pre>
-<h2>3. Split queries when you include collections</h2>
+<h2 id="3-split-queries-when-you-include-collections">3. Split queries when you include collections</h2>
 <p>Two <code>Include</code> calls on collections produce one SQL query with a join that multiplies rows: a load with 10 stops and 5 documents comes back as 50 rows. <code>AsSplitQuery</code> sends one query per collection instead:</p>
 <pre class="code" tabindex="0"><code>var loads = await db.Loads
     .Include(l =&gt; l.Stops)
@@ -82,7 +80,7 @@ var rows = await db.Loads
     .Where(l =&gt; l.Id == id)
     .ToListAsync(ct);</code></pre>
 <p>Measure both ways. Split queries cost extra round trips, so for a single small collection one join is often faster.</p>
-<h2>4. Page by key, not by offset</h2>
+<h2 id="4-page-by-key-not-by-offset">4. Page by key, not by offset</h2>
 <p><code>Skip(50000).Take(100)</code> makes SQL Server walk past 50,000 rows first. For exports and infinite lists, page from the last key you saw:</p>
 <pre class="code" tabindex="0"><code>var page = await db.Loads
     .Where(l =&gt; l.Id &gt; lastId)
@@ -90,31 +88,29 @@ var rows = await db.Loads
     .Take(500)
     .Select(l =&gt; new LoadRow(l.Id, l.Reference, l.Carrier.Name, l.Stops.Count, l.PickupAt))
     .ToListAsync(ct);</code></pre>
-<h2>5. Stream instead of buffering</h2>
+<h2 id="5-stream-instead-of-buffering">5. Stream instead of buffering</h2>
 <p>For a large export, <code>AsAsyncEnumerable</code> hands rows over as they arrive, so memory stays flat:</p>
 <pre class="code" tabindex="0"><code>await foreach (var row in query.AsAsyncEnumerable().WithCancellation(ct))
 {
     await writer.WriteRowAsync(row);
 }</code></pre>
-<h2>6. Read the SQL</h2>
+<h2 id="6-read-the-sql">6. Read the SQL</h2>
 <p>None of this is guesswork. I keep this on in development:</p>
 <pre class="code" tabindex="0"><code>options.LogTo(Console.WriteLine, LogLevel.Information)
        .EnableSensitiveDataLogging();</code></pre>
 <p>and use <code>ToQueryString()</code> to paste a query into SQL Server Management Studio and look at its execution plan. If the plan shows a scan on a large table, the fix is usually an index or a filter, not more C#.</p>
-<h2>A checklist before shipping a read</h2>
+<h2 id="a-checklist-before-shipping-a-read">A checklist before shipping a read</h2>
 <ul><li>Does it select only the columns it returns?</li><li>Is it untracked?</li><li>Does it multiply rows through collection includes?</li><li>Does it page by key?</li><li>Have I looked at the plan?</li></ul>
-      </div>
-      <div class="prose__end">
-      <a class="link" href="../index.html#writing">More notes</a>
-      <a class="btn" href="../index.html#contact">Discuss your performance problem</a>
-    </div>
-    </div>
-  </article>
+</div>
+</div>
+</article>
+<section class="more"><h2>Read next</h2><ul><li class="t-apricot"><canvas class="art" data-art="frame" aria-hidden="true"></canvas><a href="../writing/ef-core-bulk-updates.html">Bulk updates in EF Core without loading entities</a></li><li class="t-mustard"><canvas class="art" data-art="import" aria-hidden="true"></canvas><a href="../writing/sql-server-bulk-imports.html">Fast CSV imports into SQL Server</a></li><li class="t-navy"><canvas class="art" data-art="router" aria-hidden="true"></canvas><a href="../work/ai-assistant.html">An AI assistant for logistics work</a></li><li class="t-green"><canvas class="art" data-art="loads" aria-hidden="true"></canvas><a href="../work/sql-server-latency.html">From 20 seconds to 1.5</a></li></ul></section>
 </main>
-<footer class="colophon">
-  <div class="container">
-    <p>© 2026 Manish Pandey. Set in Bodoni Moda and Geist, built by hand as static pages, with no cookies or analytics. <a href="../privacy.html">Privacy</a>.</p>
-  </div>
-</footer>
+<section class="end">
+  <h2>Tell me what you need</h2>
+  <a class="btn" href="../#contact">Email me</a>
+  <p>© 2026 Manish Pandey. No cookies, no analytics. <a href="../privacy.html">Privacy</a></p>
+</section>
+<script src="../js/page.js" defer></script>
 </body>
 </html>

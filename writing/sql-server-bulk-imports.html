@@ -11,44 +11,42 @@
 <meta property="og:title" content="Fast CSV imports into SQL Server, Manish Pandey">
 <meta property="og:description" content="Stream and validate in C#, SqlBulkCopy into staging, then one set-based MERGE.">
 <meta property="og:image" content="https://manishpandey-0.github.io/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f1e7">
+<meta name="theme-color" content="#173f3a">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/page.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast">
-  <div class="container mast__bar">
-    <ul class="mast__links" aria-label="Sections">
-      <li><a href="../index.html#work">Work</a></li>
-      <li><a href="../index.html#services">Services</a></li>
-      <li><a href="../index.html#writing" aria-current="page">Writing</a></li>
-      <li><a href="../index.html#about">About</a></li>
-    </ul>
-    <a class="mast__mark" href="../index.html" aria-label="Manish Pandey, home">Manish Pandey</a>
-    <a class="mast__mail" href="../index.html#contact">Get in touch</a>
-  </div>
+<header class="nav t-mustard">
+  <a class="nav__n" href="../">Manish Pandey</a>
+  <nav aria-label="Pages"><a href="../">Home</a><a href="../#work" aria-current="true">Work</a><a href="../#experience">Experience</a><a href="../#skills">Skills</a><a href="../#services">Services</a><a href="../#contact">Contact</a></nav>
 </header>
 <main id="main">
-  <article>
-    <header class="page-head"><div class="container">
-      <a class="crumb link" href="../index.html#writing">Notes from the database</a>
-      <h1>Fast CSV imports into SQL Server</h1>
-      <p class="lead">Stream and validate in C#, SqlBulkCopy into staging, then one set-based MERGE.</p>
-      <p class="meta">Manish Pandey, 3 min read</p>
-    </div></header>
-    <div class="container prose">
-      <div class="prose__body">
+<article>
+<header class="top t-mustard">
+  <div>
+    <a class="crumb" href="../#writing">All articles</a>
+    <h1>Fast CSV imports into SQL Server</h1>
+    <p class="lead">Stream and validate in C#, SqlBulkCopy into staging, then one set-based MERGE.</p>
+    <p class="meta">3 min read</p>
+  </div>
+  <canvas class="art" data-art="import" aria-hidden="true"></canvas>
+</header>
+<div class="wrap">
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-shape-of-a-set-based-import">The shape of a set-based import</a></li><li><a href="#1-stream-and-validate">1. Stream and validate</a></li><li><a href="#2-sqlbulkcopy-into-staging">2. SqlBulkCopy into staging</a></li><li><a href="#3-one-merge-into-the-real-table">3. One MERGE into the real table</a></li><li><a href="#where-ef-core-still-fits">Where EF Core still fits</a></li><li><a href="#measure-before-and-after">Measure before and after</a></li></ol></nav>
+<div class="body">
 <p>A CSV importer usually starts life as a loop: read a line, map it to an entity, check whether it already exists, save it through EF Core. It works, and it gets slower with every customer who sends a bigger file.</p>
-<p>At work I led an optimisation of CSV ingestion on a logistics platform that made it about 60% faster. The details of that system stay with my employer. This note is the set-based pattern I reach for on imports like it: stop treating an import as thousands of small saves and treat it as one operation.</p>
+<p>At work I built the bulk persistence layer behind CSV imports on a logistics platform. Re-importing 20,000 loads went from 6 to 10 minutes per batch to under one minute for the whole file, in pre-production benchmarks. The details of that system stay with my employer. This note is the set-based pattern I reach for on imports like it: stop treating an import as thousands of small saves and treat it as one operation.</p>
 <aside class="note"><p>The code here is written for this note, with made-up table names. It is a general pattern, not a description of my employer’s importer.</p></aside>
-<h2>The shape of a set-based import</h2>
+<h2 id="the-shape-of-a-set-based-import">The shape of a set-based import</h2>
 <ol><li>Stream the file and validate each row in C#.</li><li>Bulk copy the valid rows into a staging table.</li><li>Run one <code>MERGE</code> from staging into the real table.</li><li>Return the row-level errors to the user.</li></ol>
-<h2>1. Stream and validate</h2>
+<h2 id="1-stream-and-validate">1. Stream and validate</h2>
 <p>Read the file as a stream so a large upload does not sit in memory, and collect errors with their line numbers instead of failing on the first one:</p>
 <pre class="code" tabindex="0"><code>var errors = new List&lt;ImportError&gt;();
 var table = CreateStagingDataTable();
@@ -62,7 +60,7 @@ await foreach (var (line, record) in csv.ReadAsync&lt;DriverCsv&gt;(stream, ct))
     }
     table.Rows.Add(batchId, record.ExternalId, record.Name, record.Phone, record.CarrierCode);
 }</code></pre>
-<h2>2. SqlBulkCopy into staging</h2>
+<h2 id="2-sqlbulkcopy-into-staging">2. SqlBulkCopy into staging</h2>
 <p><code>SqlBulkCopy</code> streams rows into SQL Server using the same path as <code>BULK INSERT</code>, which is far faster than any number of <code>INSERT</code> statements:</p>
 <pre class="code" tabindex="0"><code>await using var conn = new SqlConnection(connectionString);
 await conn.OpenAsync(ct);
@@ -79,7 +77,7 @@ bulk.ColumnMappings.Add(&quot;ExternalId&quot;, &quot;ExternalId&quot;);
 
 await bulk.WriteToServerAsync(table, ct);</code></pre>
 <p>The staging table has no foreign keys and no triggers, only the columns from the file plus a <code>BatchId</code>, so the copy is not slowed by checks you will do in step 3 anyway.</p>
-<h2>3. One MERGE into the real table</h2>
+<h2 id="3-one-merge-into-the-real-table">3. One MERGE into the real table</h2>
 <p>Now SQL Server does the matching in one set-based statement:</p>
 <pre class="code" tabindex="0"><code>MERGE dbo.Drivers AS target
 USING (
@@ -98,22 +96,20 @@ WHEN NOT MATCHED THEN
 DELETE FROM staging.Drivers WHERE BatchId = @BatchId;</code></pre>
 <p>An index on <code>dbo.Drivers(ExternalId)</code> keeps the match fast. Rows whose carrier code does not exist are left out by the join; a second query on staging can list them as errors before the delete.</p>
 <p>Run the <code>MERGE</code> and the cleanup in one transaction, from a stored procedure or with <code>ExecuteSqlInterpolatedAsync</code> in EF Core.</p>
-<h2>Where EF Core still fits</h2>
+<h2 id="where-ef-core-still-fits">Where EF Core still fits</h2>
 <p>EF Core stays in charge of everything else: the import job’s status, the error report, the API that starts the import. It just does not move the rows one by one. If you want to stay inside EF, libraries such as EFCore.BulkExtensions wrap the same <code>SqlBulkCopy</code> path.</p>
-<h2>Measure before and after</h2>
+<h2 id="measure-before-and-after">Measure before and after</h2>
 <p>Time the import end to end on the same files before changing anything, then keep a k6 script against the import endpoint so the test is repeatable after each change. Measure first, change one thing, measure again.</p>
-      </div>
-      <div class="prose__end">
-      <a class="link" href="../index.html#writing">More notes</a>
-      <a class="btn" href="../index.html#contact">Discuss your performance problem</a>
-    </div>
-    </div>
-  </article>
+</div>
+</div>
+</article>
+<section class="more"><h2>Read next</h2><ul><li class="t-sky"><canvas class="art" data-art="filter" aria-hidden="true"></canvas><a href="../writing/ef-core-bulk-reads.html">Fast bulk reads in EF Core</a></li><li class="t-apricot"><canvas class="art" data-art="frame" aria-hidden="true"></canvas><a href="../writing/ef-core-bulk-updates.html">Bulk updates in EF Core without loading entities</a></li><li class="t-navy"><canvas class="art" data-art="router" aria-hidden="true"></canvas><a href="../work/ai-assistant.html">An AI assistant for logistics work</a></li><li class="t-green"><canvas class="art" data-art="loads" aria-hidden="true"></canvas><a href="../work/sql-server-latency.html">From 20 seconds to 1.5</a></li></ul></section>
 </main>
-<footer class="colophon">
-  <div class="container">
-    <p>© 2026 Manish Pandey. Set in Bodoni Moda and Geist, built by hand as static pages, with no cookies or analytics. <a href="../privacy.html">Privacy</a>.</p>
-  </div>
-</footer>
+<section class="end">
+  <h2>Tell me what you need</h2>
+  <a class="btn" href="../#contact">Email me</a>
+  <p>© 2026 Manish Pandey. No cookies, no analytics. <a href="../privacy.html">Privacy</a></p>
+</section>
+<script src="../js/page.js" defer></script>
 </body>
 </html>
